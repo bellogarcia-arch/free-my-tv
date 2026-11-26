@@ -231,6 +231,23 @@ final class HomeApps {
                 out.add(d[2]);
             }
         }
+        // A box with few of the apps above (a generic Android TV box has no Netflix, no Prime Video) kept a home row of
+        // one or two cards, the rest buried in All Apps: fill the row with the other installed apps, by name.
+        int max = shelfVisible(c);
+        if (out.size() < max) {
+            List<String[]> more = new ArrayList<>();
+            for (String[] app : launchable(c)) {
+                if (app[0].equals(c.getPackageName()) || HIDDEN.contains(app[0])
+                        || java.util.Arrays.asList(LIVE_TV_APPS).contains(app[0])
+                        || HomeMode.factoryMenu(app[0]) || out.contains(app[0])) continue;
+                more.add(app);
+            }
+            Collections.sort(more, (a, b) -> a[1].toLowerCase(Locale.ROOT).compareTo(b[1].toLowerCase(Locale.ROOT)));
+            for (String[] app : more) {
+                if (out.size() >= max) break;
+                out.add(app[0]);
+            }
+        }
         return out;
     }
 
