@@ -155,7 +155,9 @@
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection"
             android:theme="@style/FreeMyTV.Home">
-            <intent-filter>
+            <!-- priority=2: some vendor ROMs (rk322x boxes among them) rank HOME filters by priority and ignore the
+                 user's preferred home, so a stock launcher declaring priority=1 always wins. -->
+            <intent-filter android:priority="2">
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
