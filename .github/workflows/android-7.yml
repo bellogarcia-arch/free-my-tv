@@ -1,0 +1,35 @@
+name: Android 7 (API 25) port
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-7-api25]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK (build-tools 34, android-34)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$RUNNER_TEMP/sdk" \
+            "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          echo "ANDROID_HOME=$RUNNER_TEMP/sdk" >> "$GITHUB_ENV"
+      - name: Check Android 7 compatibility
+        run: python3 tools/check_api25.py
+      - name: Build APK
+        run: ./build.sh --generic
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeMyTV-android-7
+          path: FreeMyTV.apk
+          if-no-files-found: error
+          retention-days: 14

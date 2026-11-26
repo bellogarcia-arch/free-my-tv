@@ -88,10 +88,9 @@ final class Ui {
 
     /** Inter at an optical size (14 = text, 32 = display) and weight; the system font if the file is missing. */
     private static Typeface font(AssetManager a, int opticalSize, int weight) {
-        if (has(a, FONT)) {
+        if (has(a, FONT) && Build.VERSION.SDK_INT >= 26) {
             try {
-                Typeface t = new Typeface.Builder(a, FONT)
-                        .setFontVariationSettings("'opsz' " + opticalSize + ", 'wght' " + weight).build();
+                Typeface t = VariableFont.create(a, opticalSize, weight);
                 if (t != null) return t;
             } catch (RuntimeException ignored) {
             }
@@ -102,6 +101,14 @@ final class Ui {
     }
 
     /** Only this class touches the Android 9 call, so Ui itself still verifies on Android 8 (like Recording.Node). */
+    /** API 26+ only: keep the builder out of the class verifier on Android 7. */
+    private static final class VariableFont {
+        static Typeface create(AssetManager a, int opticalSize, int weight) {
+            return new Typeface.Builder(a, FONT)
+                    .setFontVariationSettings("'opsz' " + opticalSize + ", 'wght' " + weight).build();
+        }
+    }
+
     private static final class Weighted {
         static Typeface create(int weight) {
             return Typeface.create(Typeface.DEFAULT, weight, false);

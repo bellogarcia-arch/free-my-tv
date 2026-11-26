@@ -6,8 +6,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Scanner;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -100,8 +100,8 @@ final class Recent {
         if (keys != null && m == stamp && n == size) return;
         List<String> read = new ArrayList<>();
         if (m != 0) {
-            try {
-                String s = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            try (Scanner scanner = new Scanner(f, "UTF-8").useDelimiter("\\A")) {
+                String s = scanner.hasNext() ? scanner.next() : "";
                 for (String line : s.split("\n")) if (!line.isEmpty() && !read.contains(line)) read.add(line);
             } catch (IOException | RuntimeException e) {
                 // unreadable: start again
